@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyPantry</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div><div class="bg-dots"></div>
+
+  <div class="app">
+    <!-- ===== Barra superior ===== -->
+    <header class="topbar glass">
+      <div class="brand">
+        <span class="logo" id="logo"></span>
+        <div>
+          <h1>MyPantry</h1>
+          <small id="today">—</small>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnAdd"><i data-icon="mais"></i>Adicionar</button>
+        <button class="btn" id="btnEdit" disabled><i data-icon="caneta"></i>Editar</button>
+        <button class="btn danger" id="btnRemove"><i data-icon="lixeira"></i>Remover</button>
+      </div>
+
+      <label class="search">
+        <i data-icon="lupa"></i>
+        <input id="search" type="text" placeholder="Buscar produto..." autocomplete="off" spellcheck="false">
+        <button class="clear" id="clearSearch" title="Limpar busca" hidden><i data-icon="x"></i></button>
+      </label>
+
+      <div class="filter">
+        <button class="btn" id="btnFilter" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          <span>Filtrar</span><small id="filterLabel"></small>
+        </button>
+        <div class="menu glass" id="filterMenu" hidden role="menu">
+          <p class="menu-title">Ordenar por</p>
+          <button class="menu-item" data-sort="validade" role="menuitem"><i data-icon="calendario"></i><span>Data de validade</span><em></em></button>
+          <button class="menu-item" data-sort="nome" role="menuitem"><i data-icon="cesta"></i><span>Ordem alfabética</span><em></em></button>
+          <button class="menu-item" data-sort="quantidade" role="menuitem"><i data-icon="caixa"></i><span>Quantidade</span><em></em></button>
+          <p class="menu-hint">Clique de novo para inverter a ordem</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== Faixa do modo remover ===== -->
+    <div class="remove-bar" id="removeBar" hidden>
+      <i data-icon="lixeira"></i>
+      <span id="removeText">Selecione os itens que deseja remover</span>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCancelRemove"><i data-icon="x"></i>Cancelar</button>
+      <button class="btn danger solid" id="btnConfirmRemove" disabled><i data-icon="lixeira"></i>Remover selecionados</button>
+    </div>
+
+    <!-- ===== Conteúdo ===== -->
+    <main class="columns">
+      <!-- Coluna esquerda: Sua Despensa / Armário / Geladeira / Freezer -->
+      <section class="panel glass">
+        <div class="panel-head">
+          <div class="title-wrap">
+            <button class="title-btn" id="btnView" aria-haspopup="true" aria-expanded="false" title="Trocar entre despensa, armário, geladeira e freezer">
+              <i data-icon="cesta" id="viewIcon"></i><h2 id="viewTitle">Sua Despensa</h2>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="menu glass left" id="viewMenu" hidden role="menu">
+              <p class="menu-title">Onde olhar</p>
+              <button class="menu-item" data-view="todos" role="menuitem"><i data-icon="cesta"></i><span>Sua Despensa (todos)</span><em></em></button>
+              <button class="menu-item" data-view="armario" role="menuitem"><i data-icon="armario"></i><span>Armário</span><em></em></button>
+              <button class="menu-item" data-view="geladeira" role="menuitem"><i data-icon="geladeira"></i><span>Geladeira</span><em></em></button>
+              <button class="menu-item" data-view="freezer" role="menuitem"><i data-icon="freezer"></i><span>Freezer</span><em></em></button>
+            </div>
+          </div>
+          <span class="badge" id="countTotal">0</span>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- Coluna direita: Alertas! <-> Sua lista -->
+      <aside class="panel glass alerts" id="rightPanel">
+        <div class="panel-head">
+          <button class="title-btn" id="btnMode" title="Alternar entre Alertas e Sua lista">
+            <i data-icon="alerta" id="modeIcon"></i><h2 id="modeTitle">Alertas!</h2>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14m0 0l-3-3m3 3l3-3M17 20V6m0 0l-3 3m3-3l3 3"/></svg>
+          </button>
+          <span class="badge" id="countAlerts">0</span>
+
+          <!-- Alertas: critério de "perto de vencer" -->
+          <div class="weeks" id="weeksWrap">
+            <button class="btn small" id="btnWeeks" aria-haspopup="true" aria-expanded="false" title="Critério de “perto de vencer”">
+              <i data-icon="relogio"></i><span id="weeksLabel">3 semanas</span>
+            </button>
+            <div class="menu glass" id="weeksMenu" hidden role="menu">
+              <p class="menu-title">Perto de vencer</p>
+              <button class="menu-item" data-weeks="4" role="menuitem"><span>4 semanas</span><em></em></button>
+              <button class="menu-item" data-weeks="3" role="menuitem"><span>3 semanas</span><em></em></button>
+              <button class="menu-item" data-weeks="2" role="menuitem"><span>2 semanas</span><em></em></button>
+              <button class="menu-item" data-weeks="1" role="menuitem"><span>1 semana</span><em></em></button>
+              <p class="menu-hint">Produtos que vencem dentro desse prazo aparecem em laranja.</p>
+            </div>
+          </div>
+
+          <!-- Sua lista: filtro -->
+          <div class="weeks" id="listFilterWrap" hidden>
+            <button class="btn small" id="btnListFilter" aria-haspopup="true" aria-expanded="false" title="Filtrar a lista">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span id="listFilterLabel">Tudo</span>
+            </button>
+            <div class="menu glass" id="listFilterMenu" hidden role="menu">
+              <p class="menu-title">Mostrar</p>
+              <button class="menu-item" data-lf="tudo" role="menuitem"><span>Tudo</span><em></em></button>
+              <button class="menu-item" data-lf="falta" role="menuitem"><span>Em falta (acabou)</span><em></em></button>
+              <button class="menu-item" data-lf="acabando" role="menuitem"><span>Acabando</span><em></em></button>
+              <button class="menu-item" data-lf="vencido" role="menuitem"><span>Vencido</span><em></em></button>
+            </div>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="alert-list" id="alertList"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===== Modal: adicionar / editar ===== -->
+  <div class="overlay" id="modal" hidden>
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Adicionar produto</h3>
+        <button class="btn icon-only ghost" id="modalClose" title="Fechar"><i data-icon="x"></i></button>
+      </div>
+      <div class="field">
+        <label for="fNome"><i data-icon="cesta"></i>Nome do produto</label>
+        <input id="fNome" type="text" maxlength="60" autocomplete="off" placeholder="Ex.: Arroz">
+        <p class="error" id="eNome"></p>
+      </div>
+      <div class="field">
+        <label for="fData"><i data-icon="calendario"></i>Data de validade</label>
+        <input id="fData" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="DD/MM/AAAA">
+        <p class="error" id="eData"></p>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="fQtd"><i data-icon="caixa"></i>Quantidade</label>
+          <input id="fQtd" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ex.: 2">
+          <p class="error" id="eQtd"></p>
+        </div>
+        <div class="field">
+          <label for="fIdeal"><i data-icon="caixa"></i>Quantidade ideal</label>
+          <input id="fIdeal" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ex.: 6">
+          <p class="error" id="eIdeal"></p>
+        </div>
+      </div>
+      <p class="hint hint-ideal">Quando restar 1/3 da quantidade ideal, o produto vai para <b>Sua lista</b> como “quase acabando”.</p>
+      <div class="field">
+        <label><i data-icon="cesta"></i>Onde fica guardado</label>
+        <div class="seg" id="fLocal" role="radiogroup">
+          <button type="button" data-local="armario" role="radio"><i data-icon="armario"></i>Armário</button>
+          <button type="button" data-local="geladeira" role="radio"><i data-icon="geladeira"></i>Geladeira</button>
+          <button type="button" data-local="freezer" role="radio"><i data-icon="freezer"></i>Freezer</button>
+        </div>
+        <p class="error" id="eLocal"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="modalCancel">Cancelar</button>
+        <button class="btn primary" id="modalSave">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: confirmar remoção ===== -->
+  <div class="overlay" id="confirm" hidden>
+    <div class="modal glass small" role="alertdialog" aria-modal="true">
+      <div class="modal-head"><h3>Remover itens?</h3></div>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="modal-foot">
+        <button class="btn" id="confirmNo">Voltar</button>
+        <button class="btn danger solid" id="confirmYes"><i data-icon="lixeira"></i>Remover</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

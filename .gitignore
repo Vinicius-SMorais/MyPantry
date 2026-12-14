@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Build (PyInstaller)
+build/
+dist/
+*.spec
+
+# Dados do usuário (caso apareçam na pasta do projeto)
+despensa*.json
+erro.log
+installer_output/
+MyPantry-portatil.zip
